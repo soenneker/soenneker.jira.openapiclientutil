@@ -18,12 +18,13 @@ public sealed class JiraOpenApiClientUtil : IJiraOpenApiClientUtil
 
     public JiraOpenApiClientUtil(IJiraOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<JiraOpenApiClient>(async token =>
+        _client = new AsyncSingleton<JiraOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IJiraOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             Uri baseAddress = httpClient.BaseAddress ?? throw new InvalidOperationException("The Jira HTTP client requires a base address.");
-            var authenticationProvider = new JiraAuthenticationProvider(configuration, baseAddress);
+            var authenticationProvider = new JiraAuthenticationProvider(config, baseAddress);
             var requestAdapter = new HttpClientRequestAdapter(authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = baseAddress.AbsoluteUri.TrimEnd('/')
