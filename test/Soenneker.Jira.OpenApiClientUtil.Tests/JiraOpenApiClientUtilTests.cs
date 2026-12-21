@@ -33,6 +33,26 @@ public sealed class JiraOpenApiClientUtilTests
     }
 
     [Test]
+    public async Task EncodesLongUnicodeCredentials()
+    {
+        const string email = "t\u00e9st@example.com";
+        string token = new string('\u754c', 300) + ":\ud83d\ude03";
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Jira:Email"] = email, ["Jira:ApiToken"] = token
+        }).Build();
+        using var handler = new RecordingHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://tenant.atlassian.net/") };
+        await using var utility = new JiraOpenApiClientUtil(new TestHttpClient(httpClient), configuration);
+        var client = await utility.Get();
+        await client.Rest.Api.Three.Myself.GetAsync();
+
+        string expected = "Basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(email + ":" + token));
+        if (handler.Authorizations[0] != expected)
+            throw new Exception("Unexpected UTF-8 authorization header.");
+    }
+
+    [Test]
     public async Task RejectsUntrustedHosts()
     {
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Jira:Email"] = "user@example.com", ["Jira:ApiToken"] = "first" }).Build();
