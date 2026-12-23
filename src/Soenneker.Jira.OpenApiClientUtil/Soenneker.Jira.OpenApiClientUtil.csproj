@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.AsyncSingleton" Version="11.0.927" />
+        <PackageReference Include="Soenneker.Utils.AsyncSingleton" Version="11.0.933" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\..\soenneker.jira.httpclients\src\Soenneker.Jira.HttpClients\Soenneker.Jira.HttpClients.csproj" Condition="Exists('..\..\..\soenneker.jira.httpclients\src\Soenneker.Jira.HttpClients\Soenneker.Jira.HttpClients.csproj')" />
